@@ -5,45 +5,45 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# https://www.tavily.com/ 
-# Signup and login, On dashboard- > under api keys you will see the default key.
-# Use that or click on + to create new one. Then save it in .env file
-
-client = TavilyClient(
-    api_key=os.getenv("TAVILY_API_KEY")
-)
-
-# test it
-#################################
-# response = client.search(
-    # query="Best hotels in Dubai"
-# )
-
-# print(response)
-
-####################################
-
-
-
 def tavily_search(query):
-    response = client.search(
-        query=query,
-        max_results=5
-    )
+    try:
+        api_key = os.getenv("TAVILY_API_KEY")
 
-    results = []
+        if not api_key:
+            return "Tavily API key not found."
 
-    for i, r in enumerate(response["results"], 1):
-        title   = r.get("title", "Unknown")
-        url     = r.get("url", "")
-        snippet = r.get("content", "").strip()
-        # Keep only the first 300 characters to avoid wall-of-text
-        if len(snippet) > 300:
-            snippet = snippet[:300].rsplit(" ", 1)[0] + "..."
+        # Create a fresh client for each request
+        client = TavilyClient(api_key=api_key)
 
-        results.append(f"{i}. **{title}**\n   {url}\n   {snippet}")
+        response = client.search(
+            query=query,
+            max_results=5
+        )
 
-    return "\n\n".join(results)
+        results = []
+
+        for i, r in enumerate(response.get("results", []), 1):
+            title = r.get("title", "Unknown")
+            url = r.get("url", "")
+            snippet = r.get("content", "").strip()
+
+            if len(snippet) > 300:
+                snippet = snippet[:300].rsplit(" ", 1)[0] + "..."
+
+            results.append(
+                f"{i}. **{title}**\n"
+                f"   {url}\n"
+                f"   {snippet}"
+            )
+
+        if not results:
+            return "No hotel information found."
+
+        return "\n\n".join(results)
+
+    except Exception as e:
+        print(f"Tavily error: {e}")
+        return f"Hotel search temporarily failed: {e}"
     
     
     

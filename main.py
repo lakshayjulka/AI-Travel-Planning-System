@@ -24,8 +24,10 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 # LLM
 llm = ChatGroq(
-    model="llama-3.3-70b-versatile"
+    model="openai/gpt-oss-20b"
 )
+
+print(">>> MODEL BEING USED:", llm.model_name)
 
 # State
 class TravelState(TypedDict):
@@ -64,8 +66,11 @@ def hotel_agent(state: TravelState):
 # Itinerary Agent
 def itinerary_agent(state: TravelState):
 
+    print(">>> ITINERARY MODEL:", llm.model_name)
+
     prompt = f"""
     Create a travel itinerary.
+
     User Query:
     {state['user_query']}
 
